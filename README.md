@@ -9,10 +9,24 @@ A coding font that hides your API keys and passwords. They show as solid bars on
 ## Install
 
 1. Install both files in `fonts/`.
-2. In VS Code, open Settings, search for "font family" and enter `Hush Mono`.
-3. Open `fake-keys.txt` and check that the top half is hidden.
+2. Add these lines to your VS Code settings (`Preferences: Open User Settings (JSON)`):
 
-You don't need to turn on ligatures.
+```json
+"editor.fontFamily": "Hush Mono",
+"terminal.integrated.fontFamily": "Hush Mono",
+"terminal.integrated.fontLigatures.enabled": true,
+"terminal.integrated.gpuAcceleration": "off"
+```
+
+3. Open `fake-keys.txt` in the editor, then print it in the terminal. The top half should be hidden in both.
+
+The editor only needs the first line. The terminal needs the other three: without them it draws text piece by piece, and secrets show.
+
+For Windows Terminal, put this in your profile. It isn't tested yet:
+
+```json
+"font": { "face": "Hush Mono", "features": { "calt": 1 } }
+```
 
 ## What it hides
 
@@ -26,6 +40,9 @@ You don't need to turn on ligatures.
 - Unquoted values after the first space.
 - Unquoted values after a colon or a lowercase name that contain `,` `;` or a bracket. They look like code.
 - A key you are still typing, until it is long enough to recognise.
+- The rest of a key that wraps onto a second line.
+- In the VS Code terminal: a value in a different colour from its name, which is common in PowerShell while you type. Keys with a known prefix are still hidden.
+- In the VS Code terminal: a secret on the line you are editing, while the cursor is inside that text.
 
 The bars show how long a secret is, and editors that colour brackets can show where a bracket is. Now and then ordinary code gets hidden too, such as `str` in `token: str`.
 
@@ -33,18 +50,21 @@ The bars show how long a secret is, and editors that colour brackets can show wh
 
 | App | Result |
 | --- | --- |
-| VS Code editor | Works. Tested in the browser version on Linux |
-| VS Code built-in terminal | Hides nothing in the browser version |
-| kitty terminal | Partly. Misses values after a space, such as `password: hunter2` |
+| VS Code editor | Works |
+| VS Code terminal | Works with the settings above |
+| kitty | Partly. Misses values after a space, such as `password: hunter2` |
 | Everything else | Not tested. Check with `fake-keys.txt` |
+
+VS Code was tested as code-server 4.151 (VS Code 1.151) on Linux, and kitty as 0.32.
 
 ## Change what it hides
 
 Edit the lists at the top of `build.py`, then run:
 
 ```
-pip install fonttools
+pip install fonttools uharfbuzz
 python build.py
+python test.py
 ```
 
 ## Credits

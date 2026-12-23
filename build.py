@@ -7,7 +7,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 FAMILY = "Hush Mono"
-VERSION = "1.000"
+VERSION = "1.100"
 
 # prefix, how many secret characters must follow before it counts as a key
 KEY_FORMATS = [
@@ -42,6 +42,7 @@ WORD = string.ascii_letters + string.digits + "-_"
 VALUE = WORD + "+/=.!@#$%^&*:?~|"
 VALUE_START = "".join(c for c in VALUE if c not in "=:")
 CODE_ENDS = ",;()[]{}"
+ASCII = "".join(map(chr, range(0x20, 0x7F)))
 HIDEABLE = VALUE + CODE_ENDS + "<>\\"
 
 
@@ -49,7 +50,8 @@ class Rules:
     def __init__(self, cmap):
         self.cmap = cmap
         both_spaces = dict.fromkeys([cmap[0x20], cmap.get(0xA0, cmap[0x20])])
-        self.space = "[%s]" % " ".join(both_spaces)  # VS Code draws spaces as U+00A0
+        # VS Code's editor draws spaces as U+00A0
+        self.space = "[%s]" % " ".join([*both_spaces, *(name + ".marked" for name in both_spaces)])
 
     def glyph(self, char):
         return self.cmap[ord(char)]
@@ -60,7 +62,7 @@ class Rules:
     def one_of(self, chars, marked=False):
         names = [self.glyph(c) for c in chars]
         if marked:
-            names += [self.marked(c) for c in chars if c in VALUE]
+            names += [self.marked(c) for c in chars]
         return "[%s]" % " ".join(names)
 
     def spell(self, text, any_case=False):
@@ -105,6 +107,32 @@ class Rules:
             yield f"sub {self.spell(name)} {equals} {start}' lookup HIDE;"
             yield f"sub {self.spell(name)} {equals} {quote} {anything}' lookup HIDE_QUOTED;"
 
+    def terminal_joins(self):
+        """Tell xterm.js which text to draw in one piece.
+
+        Terminals built on it, such as the one in VS Code, draw character by character, which hides
+        nothing. Their ligature support reads calt only, so these rules find every line that may hold
+        a secret and mark all of it. Each rule sits in its own lookup because the ligature reader runs
+        out of memory when it merges large rules. The hiding itself happens in ccmp.
+        """
+        value = self.one_of(VALUE, marked=True)
+        start = self.one_of(HIDEABLE, marked=True)
+        quote, space = self.one_of("\"'`", marked=True), self.space
+        equals, colon = self.one_of("=", marked=True), self.one_of(":", marked=True)
+        either = self.one_of("=:", marked=True)
+        for prefix, length in KEY_FORMATS + PLAIN_KEY_FORMATS:
+            yield f"sub {self.spell(prefix)}' lookup MARK {' '.join([value] * length)};"
+        yield f"sub {self.spell('bearer', any_case=True)} {space}' lookup MARK {' '.join([value] * 20)};"
+        gaps = [f"{either} {quote}'", f"{either} {space} {quote}'", f"{space} {either} {space} {quote}'",
+                f"{quote} {either} {quote}'", f"{quote} {either} {space} {quote}'", f"{equals}'", f"{colon} {space}'"]
+        for name in SECRET_NAMES:
+            for gap in gaps:
+                yield f"sub {self.spell(name, any_case=True)} {gap} lookup MARK {start};"
+        for name in CAPITALS_ONLY_NAMES:
+            yield f"sub {self.spell(name)} {equals}' lookup MARK {start};"
+            yield f"sub {self.spell(name)} {equals} {quote}' lookup MARK {start};"
+        yield f"sub {self.spell('://')}' lookup MARK {start};"
+
     def source(self):
         plain = self.one_of(VALUE)
         marked = "[%s]" % " ".join(self.marked(c) for c in VALUE)
@@ -135,10 +163,21 @@ class Rules:
             "} HIDE_LOGIN;",
             "lookup UNMARK_LOGIN { sub %s by %s; } UNMARK_LOGIN;" % (marked, plain),
         ]
-        order = ["MARK_CODE", "HIDE_SECRETS", "UNMARK_CODE", "MARK_LOGIN", "HIDE_LOGIN", "UNMARK_LOGIN"]
+        hiding = ["MARK_CODE", "HIDE_SECRETS", "UNMARK_CODE", "MARK_LOGIN", "HIDE_LOGIN", "UNMARK_LOGIN"]
         # ccmp stays on in apps that have ligatures switched off
-        for feature in ("ccmp", "calt"):
-            lines.append("feature %s { %s } %s;" % (feature, " ".join(f"lookup {n};" for n in order), feature))
+        lines.append("feature ccmp { %s } ccmp;" % " ".join(f"lookup {name};" for name in hiding))
+        joins = list(self.terminal_joins())
+        text = "[%s]" % " ".join(self.glyph(c) for c in ASCII)
+        text_marked = "[%s]" % " ".join(self.marked(c) for c in ASCII)
+        lines.append(f"lookup MARK {{ sub {text} by {text_marked}; }} MARK;")
+        lines += [f"lookup JOIN_{i} {{ {rule} }} JOIN_{i};" for i, rule in enumerate(joins)]
+        lines += [
+            f"lookup JOIN_RIGHT {{ sub {text_marked} {text}' lookup MARK; }} JOIN_RIGHT;",
+            f"lookup JOIN_LEFT {{ rsub {text}' {text_marked} by {text_marked}; }} JOIN_LEFT;",
+            f"lookup UNJOIN {{ sub {text_marked} by {text}; }} UNJOIN;",
+        ]
+        joining = [f"JOIN_{i}" for i in range(len(joins))] + ["JOIN_RIGHT", "JOIN_LEFT", "UNJOIN"]
+        lines.append("feature calt { %s } calt;" % " ".join(f"lookup {name};" for name in joining))
         return "\n".join(lines)
 
 
@@ -156,8 +195,7 @@ def add_glyphs(font, cmap):
     for name in ("hidden", "hidden.quoted"):  # a quoted secret may contain spaces
         glyf[name] = deepcopy(bar)
         metrics[name] = (width, left)
-    for char in VALUE:
-        name = cmap[ord(char)]
+    for name in dict.fromkeys(cmap[ord(c)] for c in ASCII + "\u00a0"):
         glyf[name + ".marked"] = deepcopy(glyf[name])
         metrics[name + ".marked"] = metrics[name]
     font.setGlyphOrder(list(glyf.glyphOrder))
