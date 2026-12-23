@@ -3,20 +3,15 @@ on:
   push:
     branches: [claude/app-checks]
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [vscode]
-    steps:
-      - uses: actions/checkout@v5
-      - shell: pwsh
-        run: .github/windows.ps1 ${{ matrix.app }}
   mac:
     runs-on: macos-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
       - run: bash .github/mac.sh
+  jetbrains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash .github/jetbrains.sh
