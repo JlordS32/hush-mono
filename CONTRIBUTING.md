@@ -4,7 +4,7 @@ Issues and pull requests are welcome. Never post a real key. Make one up in the 
 
 ## Set up
 
-You need Python 3.10 or later, and Node 20 or later for the extension test.
+You need Python 3.11 or later, and Node 20 or later for the extension test.
 
 ```
 git clone https://github.com/JlordS32/hush-mono
