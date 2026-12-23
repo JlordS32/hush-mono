@@ -69,4 +69,10 @@ Start-Sleep 3
 [System.Windows.Forms.SendKeys]::SendWait('$env:API_KEY="typed-1234"')
 Start-Sleep 3
 Shot "vscode"
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+[System.Windows.Forms.SendKeys]::SendWait("Set-PSReadLineOption -Colors @{{}Variable='White';Operator='White';String='White'{}}{ENTER}")
+Start-Sleep 2
+[System.Windows.Forms.SendKeys]::SendWait('$env:API_KEY="typed-1234"')
+Start-Sleep 3
+Shot "vscode-plain"
 }

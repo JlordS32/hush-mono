@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [terminal, vscode]
+        app: [vscode]
     steps:
       - uses: actions/checkout@v5
       - shell: pwsh
