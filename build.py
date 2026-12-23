@@ -217,7 +217,7 @@ def rename(font, style):
 
 
 def build(style):
-    font = TTFont(f"base/JetBrainsMono-{style}.ttf")
+    font = TTFont(f"base/JetBrainsMono-{style}.ttf", recalcTimestamp=False)
     cmap = font.getBestCmap()
     add_glyphs(font, cmap)
     del font["GSUB"]

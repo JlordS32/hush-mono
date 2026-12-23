@@ -4,44 +4,28 @@ A coding font that hides your API keys and passwords. They show as solid bars on
 
 ![Hush Mono in VS Code](screenshot.png)
 
-**It guards against accidents. It is not security.** Anyone with the file still has the key, and a key format the font doesn't know will show.
+**It guards against accidents. It is not security.** Anyone with the file still has the key, and a key format the font doesn't know will show. Check your own setup with `fake-keys.txt` before you share your screen.
 
-## Install
+## Quick start
 
-1. Install both files in `fonts/`.
-2. Add these lines to your VS Code settings (`Preferences: Open User Settings (JSON)`):
+1. Download `hush-mono-1.3.zip` from the [latest release](https://github.com/JlordS32/hush-mono/releases/latest) and unzip it.
+2. Install both files in the `fonts` folder. On Windows, select both, right-click and choose Install for all users. On a Mac, double-click each one.
+3. In VS Code, press Ctrl+Shift+P (Cmd+Shift+P on a Mac), run **Preferences: Open User Settings (JSON)** and add these lines inside the outer brackets:
 
-```json
-"editor.fontFamily": "Hush Mono",
-"terminal.integrated.fontFamily": "Hush Mono",
-"terminal.integrated.fontLigatures.enabled": true,
-"terminal.integrated.gpuAcceleration": "off"
-```
+   ```json
+   "editor.fontFamily": "Hush Mono",
+   "terminal.integrated.fontFamily": "Hush Mono",
+   "terminal.integrated.fontLigatures.enabled": true,
+   "terminal.integrated.gpuAcceleration": "off"
+   ```
 
-3. Open `fake-keys.txt` in the editor, then print it in the terminal. The top half should be hidden in both.
+4. Restart VS Code and open `fake-keys.txt`. The top half should be bars.
 
-The editor only needs the first line. The terminal needs the other three: without them it draws text piece by piece, and secrets show.
-
-If you use PowerShell in the VS Code terminal, also add this line to your PowerShell profile (`notepad $PROFILE`). PowerShell colours a value differently from its name, and VS Code then can't tell they belong together:
-
-```powershell
-Set-PSReadLineOption -Colors @{ Variable = 'White'; Operator = 'White'; String = 'White' }
-```
-
-In other apps, pick Hush Mono as the font. Windows Terminal and the Mac's Terminal need nothing else.
-
-### Websites
-
-The browser extension hides the same things on every page. It collects nothing and sends nothing.
-
-- **Chrome and Edge:** open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pick the `extension` folder.
-- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick `extension/manifest.json`. Firefox removes it when you close the browser.
-
-Then reload any pages that are already open.
+If you use PowerShell in VS Code, there is [one more step](docs/install.md#powershell-in-vs-code). The [install guide](docs/install.md) also covers Windows Terminal, the Mac's Terminal, other apps and the browser extension for websites.
 
 ## What it hides
 
-- Keys from OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Stripe, Slack and others. The full list is at the top of `build.py`.
+- Keys from OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Stripe, Slack and others. The full list is at the top of [`build.py`](build.py).
 - Values after a name ending in `password`, `secret`, `token`, `api_key` and similar, such as `DB_PASSWORD=hunter2` or `"token": "abc123"`.
 - The login in addresses such as `postgres://user:password@host`.
 
@@ -80,17 +64,13 @@ Other JetBrains editors should behave like IntelliJ.
 
 Tested in December 2026: Windows Terminal 1.25 and VS Code on Windows, Terminal, Ghostty and iTerm2 on a Mac, the rest on Linux. Edge wasn't tested, but runs the same extensions as Chrome.
 
-## Change what it hides
+## More
 
-Edit the lists at the top of `build.py`, then run:
-
-```
-pip install fonttools uharfbuzz
-python build.py
-python test.py
-node test.js
-```
+- [Install guide](docs/install.md), with fixes for common problems and how to uninstall
+- [How it works](docs/how-it-works.md)
+- [Contributing](CONTRIBUTING.md): add a key format, build and test
+- [Changelog](CHANGELOG.md)
 
 ## Credits
 
-Based on [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), without its ligatures. Most key formats come from [gitleaks](https://github.com/gitleaks/gitleaks). Released under the SIL Open Font License in `OFL.txt`. Not affiliated with JetBrains.
+Based on [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), without its ligatures. Most key formats come from [gitleaks](https://github.com/gitleaks/gitleaks). Released under the [SIL Open Font License](OFL.txt). Not affiliated with JetBrains.
