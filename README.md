@@ -28,6 +28,14 @@ For Windows Terminal, put this in your profile. It isn't tested yet:
 "font": { "face": "Hush Mono", "features": { "calt": 1 } }
 ```
 
+### Websites
+
+The browser extension uses Hush Mono for code and text boxes on every page. It collects nothing and sends nothing.
+
+1. In Chrome, open `chrome://extensions` and turn on Developer mode.
+2. Choose Load unpacked and pick the `extension` folder.
+3. Reload any pages that are already open.
+
 ## What it hides
 
 - Keys from OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Stripe, Slack and others. The full list is at the top of `build.py`.
@@ -44,6 +52,9 @@ For Windows Terminal, put this in your profile. It isn't tested yet:
 - In the VS Code terminal: a value in a different colour from its name, which is common in PowerShell while you type. Keys with a known prefix are still hidden.
 - In the VS Code terminal: a secret on the line you are editing, while the cursor is inside that text.
 
+- On websites: keys in ordinary text outside code and text boxes, sites that draw their own text such as Google Docs, and parts of a page built as web components (shadow DOM).
+- A value whose name is bold when the value isn't, or the other way round.
+
 The bars show how long a secret is, and editors that colour brackets can show where a bracket is. Now and then ordinary code gets hidden too, such as `str` in `token: str`.
 
 ## Where it works
@@ -52,6 +63,7 @@ The bars show how long a secret is, and editors that colour brackets can show wh
 | --- | --- |
 | VS Code editor | Works |
 | VS Code terminal | Works with the settings above |
+| Websites in Chrome | Works with the extension, in code and text boxes |
 | kitty | Partly. Misses values after a space, such as `password: hunter2` |
 | Everything else | Not tested. Check with `fake-keys.txt` |
 

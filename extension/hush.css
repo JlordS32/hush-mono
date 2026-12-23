@@ -1,0 +1,19 @@
+@font-face {
+  font-family: "Hush Mono Web";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/HushMono-Regular.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Hush Mono Web";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/HushMono-Bold.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+
+/* :not(#_) outranks the page's own !important rules */
+:is(pre, code, kbd, samp, textarea, input, [contenteditable]):not(#_):not(#_),
+:is(pre, code, [contenteditable]) :is(span, div, p, b, strong, em, i, a, mark, code):not(#_):not(#_) {
+  font-family: "Hush Mono Web", monospace !important;
+}

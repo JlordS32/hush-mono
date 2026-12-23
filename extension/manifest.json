@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Hush Mono",
+  "version": "1.2",
+  "description": "Hides API keys and passwords in code and text boxes on every page.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["hush.css"],
+      "js": ["hush.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "web_accessible_resources": [{ "resources": ["fonts/*"], "matches": ["<all_urls>"] }]
+}

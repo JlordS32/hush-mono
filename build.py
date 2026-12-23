@@ -7,7 +7,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 FAMILY = "Hush Mono"
-VERSION = "1.100"
+VERSION = "1.200"
 
 # prefix, how many secret characters must follow before it counts as a key
 KEY_FORMATS = [
@@ -222,8 +222,9 @@ def build(style):
     del font["GSUB"]
     addOpenTypeFeaturesFromString(font, Rules(cmap).source())
     rename(font, style)
-    Path("fonts").mkdir(exist_ok=True)
-    font.save(f"fonts/HushMono-{style}.ttf")
+    for folder in (Path("fonts"), Path("extension/fonts")):
+        folder.mkdir(parents=True, exist_ok=True)
+        font.save(folder / f"HushMono-{style}.ttf")
 
 
 if __name__ == "__main__":
