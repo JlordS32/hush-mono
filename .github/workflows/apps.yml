@@ -1,0 +1,17 @@
+name: apps
+on:
+  push:
+    branches: [claude/app-checks]
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash .github/mac.sh
+  jetbrains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash .github/jetbrains.sh
