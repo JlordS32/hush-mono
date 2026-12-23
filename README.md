@@ -22,19 +22,22 @@ A coding font that hides your API keys and passwords. They show as solid bars on
 
 The editor only needs the first line. The terminal needs the other three: without them it draws text piece by piece, and secrets show.
 
-For Windows Terminal, put this in your profile. It isn't tested yet:
+If you use PowerShell in the VS Code terminal, also add this line to your PowerShell profile (`notepad $PROFILE`). PowerShell colours a value differently from its name, and VS Code then can't tell they belong together:
 
-```json
-"font": { "face": "Hush Mono", "features": { "calt": 1 } }
+```powershell
+Set-PSReadLineOption -Colors @{ Variable = 'White'; Operator = 'White'; String = 'White' }
 ```
+
+In other apps, pick Hush Mono as the font. Windows Terminal and the Mac's Terminal need nothing else.
 
 ### Websites
 
-The browser extension uses Hush Mono for code and text boxes on every page. It collects nothing and sends nothing.
+The browser extension hides the same things on every page. It collects nothing and sends nothing.
 
-1. In Chrome, open `chrome://extensions` and turn on Developer mode.
-2. Choose Load unpacked and pick the `extension` folder.
-3. Reload any pages that are already open.
+- **Chrome and Edge:** open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pick the `extension` folder.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick `extension/manifest.json`. Firefox removes it when you close the browser.
+
+Then reload any pages that are already open.
 
 ## What it hides
 
@@ -49,11 +52,10 @@ The browser extension uses Hush Mono for code and text boxes on every page. It c
 - Unquoted values after a colon or a lowercase name that contain `,` `;` or a bracket. They look like code.
 - A key you are still typing, until it is long enough to recognise.
 - The rest of a key that wraps onto a second line.
-- In the VS Code terminal: a value in a different colour from its name, which is common in PowerShell while you type. Keys with a known prefix are still hidden.
+- In some apps, a value in a different colour from its name. The table below says which. Keys with a known prefix are still hidden.
 - In the VS Code terminal: a secret on the line you are editing, while the cursor is inside that text.
-
-- On websites: keys in ordinary text outside code and text boxes, sites that draw their own text such as Google Docs, and parts of a page built as web components (shadow DOM).
-- A value whose name is bold when the value isn't, or the other way round.
+- On websites: text drawn as a picture, such as in Google Docs, and passwords without a digit in ordinary sentences, such as `password: horse`.
+- In Firefox: a secret you have selected with the mouse.
 
 The bars show how long a secret is, and editors that colour brackets can show where a bracket is. Now and then ordinary code gets hidden too, such as `str` in `token: str`.
 
@@ -62,12 +64,20 @@ The bars show how long a secret is, and editors that colour brackets can show wh
 | App | Result |
 | --- | --- |
 | VS Code editor | Works |
-| VS Code terminal | Works with the settings above |
-| Websites in Chrome | Works with the extension, in code and text boxes |
-| kitty | Partly. Misses values after a space, such as `password: hunter2` |
+| VS Code terminal | Works with the settings above, unless name and value have different colours |
+| Windows Terminal | Works |
+| Terminal on Mac | Works |
+| Kate | Works |
+| Websites in Chrome and Firefox | Works with the extension |
+| Ghostty | Works, unless name and value have different colours |
+| IntelliJ and other JetBrains editors | Partly. Works in plain text, but values show in files with coloured names, such as `.yaml` and `.properties` |
+| kitty, WezTerm | Partly. Misses values after a space, such as `password: hunter2` |
+| Konsole | Partly, like kitty, and only with Word Mode and its ASCII option turned on in the profile |
+| Zed on Linux | Partly. Misses values after a space, logins in addresses, and keys with hyphens in them |
+| iTerm2, GNOME Terminal, Alacritty, Emacs | Doesn't work |
 | Everything else | Not tested. Check with `fake-keys.txt` |
 
-VS Code was tested as code-server 4.151 (VS Code 1.151) on Linux, and kitty as 0.32.
+Tested in December 2026: Windows Terminal 1.25 and VS Code on Windows, Terminal, Ghostty and iTerm2 on a Mac, the rest on Linux. Edge wasn't tested, but runs the same extensions as Chrome.
 
 ## Change what it hides
 
@@ -77,6 +87,7 @@ Edit the lists at the top of `build.py`, then run:
 pip install fonttools uharfbuzz
 python build.py
 python test.py
+node test.js
 ```
 
 ## Credits

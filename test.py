@@ -1,33 +1,12 @@
+import json
 import sys
+from pathlib import Path
 
 import uharfbuzz
 
-# █ marks what must be hidden; the character it covers is given in the second column
-CASES = [
-    ("OPENAI_API_KEY=", "sk-proj-EXAMPLEEXAMPLEEXAMPLE1234", ""),
-    ("github: ghp_", "EXAMPLEEXAMPLEEXAMPLEEXAMPLE1234", ""),
-    ('id = "AKIA', "EXAMPLEEXAMPLE12", '"'),
-    ("key sk-", "abcdefghij1234567890abcd", ""),
-    ("jwt eyJ", "hbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc-def", ""),
-    ("https://hooks.slack.com/services/", "T000/B000/EXAMPLEEXAMPLE", ""),
-    ("Authorization: Bearer ", "abcdefghijklmnopqrstuvwxyz", ""),
-    ("DB_PASSWORD=", "hunter2", " # note"),
-    ("SECRET_KEY=", "a(b)c,d<e>", ""),
-    ("password=", "correct", " horse"),
-    ("password: ", "hunter2", ""),
-    ("password:\u00a0", "hunter2", ""),
-    ("x-api-key: ", "abc123", ""),
-    ('const password = "', "correct horse battery", '";'),
-    ('{"token": "', "abc123", '", "next": "visible"}'),
-    ("postgres://", "bob:hunter2", "@db.example.com/app"),
-    ("redis://", ":p4ss", "@cache:6379/0"),
-]
-VISIBLE = [
-    "const token = getToken();", "if (token == other) return token;", "token==other", "foo(token=token)",
-    "{ token: config.token, x }", "token: string;", "http://localhost:3000/a@b", "see https://unpkg.com/react@18",
-    "bob@example.com", "make a task-list and risk-assessment-for-everyone-here", '<div class="sk-folding-cube-wrapper">',
-    "ghp_ and AKIA alone", "PWD=/home/me", "a || b | c",
-]
+# Hidden cases are split in three: the middle part must turn into bars
+cases = json.loads(Path("cases.json").read_text())
+CASES, VISIBLE = cases["hidden"], cases["visible"]
 
 
 def load(style):

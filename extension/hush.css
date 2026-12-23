@@ -1,19 +1,27 @@
 @font-face {
   font-family: "Hush Mono Web";
   src: url("chrome-extension://__MSG_@@extension_id__/fonts/HushMono-Regular.ttf");
-  font-weight: 400;
-  font-display: block;
-}
-
-@font-face {
-  font-family: "Hush Mono Web";
-  src: url("chrome-extension://__MSG_@@extension_id__/fonts/HushMono-Bold.ttf");
-  font-weight: 700;
   font-display: block;
 }
 
 /* :not(#_) outranks the page's own !important rules */
-:is(pre, code, kbd, samp, textarea, input, [contenteditable]):not(#_):not(#_),
-:is(pre, code, [contenteditable]) :is(span, div, p, b, strong, em, i, a, mark, code):not(#_):not(#_) {
+:is(textarea, input):not(#_):not(#_) {
   font-family: "Hush Mono Web", monospace !important;
+}
+
+::highlight(hush) {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-color: #888;
+  text-shadow: none;
+}
+
+/* Selected text keeps its own colour, so selecting a secret doesn't show it. */
+:where(*)::selection {
+  background-color: #3b82f680;
+}
+
+*:not(#_):not(#_)::selection {
+  color: currentColor !important;
+  -webkit-text-fill-color: currentColor !important;
 }

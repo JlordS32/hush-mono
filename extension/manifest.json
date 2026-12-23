@@ -1,17 +1,58 @@
 {
   "manifest_version": 3,
   "name": "Hush Mono",
-  "version": "1.2",
-  "description": "Hides API keys and passwords in code and text boxes on every page.",
+  "version": "1.3",
+  "description": "Hides API keys and passwords on every page.",
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "css": ["hush.css"],
-      "js": ["hush.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "css": [
+        "hush.css"
+      ],
+      "js": [
+        "lists.js",
+        "find.js",
+        "hush.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "shadow.js"
+      ],
+      "world": "MAIN",
       "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true
     }
   ],
-  "web_accessible_resources": [{ "resources": ["fonts/*"], "matches": ["<all_urls>"] }]
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "hush-mono@jlords32.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "minimum_chrome_version": "119"
 }

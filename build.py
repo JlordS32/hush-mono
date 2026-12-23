@@ -1,3 +1,4 @@
+import json
 import string
 from copy import deepcopy
 from pathlib import Path
@@ -7,7 +8,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 FAMILY = "Hush Mono"
-VERSION = "1.200"
+VERSION = "1.300"
 
 # prefix, how many secret characters must follow before it counts as a key
 KEY_FORMATS = [
@@ -222,11 +223,24 @@ def build(style):
     del font["GSUB"]
     addOpenTypeFeaturesFromString(font, Rules(cmap).source())
     rename(font, style)
-    for folder in (Path("fonts"), Path("extension/fonts")):
+    folders = [Path("fonts")] + [Path("extension/fonts")] * (style == "Regular")
+    for folder in folders:
         folder.mkdir(parents=True, exist_ok=True)
         font.save(folder / f"HushMono-{style}.ttf")
+
+
+def share_with_extension():
+    lists = {
+        "KEY_FORMATS": KEY_FORMATS, "PLAIN_KEY_FORMATS": PLAIN_KEY_FORMATS,
+        "SECRET_NAMES": SECRET_NAMES, "CAPITALS_ONLY_NAMES": CAPITALS_ONLY_NAMES,
+        "VALUE": VALUE, "CODE_ENDS": CODE_ENDS,
+    }
+    lines = ["// Written by build.py. Change the lists there."]
+    lines += [f"const {name} = {json.dumps(value)};" for name, value in lists.items()]
+    Path("extension/lists.js").write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
     for style in ("Regular", "Bold"):
         build(style)
+    share_with_extension()
