@@ -1,4 +1,6 @@
+param($App)
 $ErrorActionPreference = "Continue"
+$ProgressPreference = "SilentlyContinue"
 mkdir shots -Force | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 function Shot($name) {
@@ -6,8 +8,11 @@ function Shot($name) {
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-  $bmp.Save("$PWD\shots\$name.png")
-  "$name $($b.Width)x$($b.Height)"
+  $file = "$PWD\shots\$name.png"
+  $bmp.Save($file)
+  "BEGIN $name"
+  [Convert]::ToBase64String([IO.File]::ReadAllBytes($file)) -split "(.{4000})" | Where-Object { $_ }
+  "END $name"
 }
 Get-ChildItem fonts\*.ttf | ForEach-Object {
   Copy-Item $_ C:\Windows\Fonts
@@ -19,8 +24,8 @@ Get-ChildItem C:\Windows\Fonts\HushMono* | ForEach-Object { [W.G]::AddFontResour
 $r = 0; [W.G]::SendMessageTimeout(0xffff, 0x1D, 0, 0, 2, 2000, [ref]$r) | Out-Null
 $fake = "$PWD\fake-keys.txt"
 
-$rel = Invoke-RestMethod https://api.github.com/repos/microsoft/terminal/releases/latest -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } -ErrorAction SilentlyContinue
-if (-not $rel) { $rel = Invoke-RestMethod https://api.github.com/repos/microsoft/terminal/releases/latest }
+if ($App -eq "terminal") {
+$rel = Invoke-RestMethod https://api.github.com/repos/microsoft/terminal/releases/latest
 $asset = $rel.assets | Where-Object name -Like "*x64.zip" | Select-Object -First 1
 "terminal $($rel.tag_name)"
 Invoke-WebRequest $asset.browser_download_url -OutFile wt.zip
@@ -41,10 +46,11 @@ foreach ($mode in "default", "calt") {
   [System.Windows.Forms.SendKeys]::SendWait('$env:API_KEY="typed-1234"')
   Start-Sleep 2
   Shot "wt-$mode"
-  Get-Process WindowsTerminal -ErrorAction SilentlyContinue | Stop-Process -Force
+  Get-Process WindowsTerminal | Where-Object Path -eq $wt | Stop-Process -Force
   Start-Sleep 2
 }
 
+} else {
 Invoke-WebRequest "https://update.code.visualstudio.com/latest/win32-x64-archive/stable" -OutFile code.zip
 Expand-Archive code.zip code
 mkdir data\User -Force | Out-Null
@@ -63,3 +69,4 @@ Start-Sleep 3
 [System.Windows.Forms.SendKeys]::SendWait('$env:API_KEY="typed-1234"')
 Start-Sleep 3
 Shot "vscode"
+}
