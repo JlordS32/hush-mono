@@ -67,15 +67,16 @@ The bars show how long a secret is, and editors that colour brackets can show wh
 | VS Code terminal | Works with the settings above, unless name and value have different colours |
 | Windows Terminal | Works |
 | Terminal on Mac | Works |
-| Kate | Works |
 | Websites in Chrome and Firefox | Works with the extension |
 | Ghostty | Works, unless name and value have different colours |
-| IntelliJ and other JetBrains editors | Partly. Works in plain text, but values show in files with coloured names, such as `.yaml` and `.properties` |
+| IntelliJ, Kate | Partly. Works in plain text, but values show in files with coloured names, such as `.yaml` and `.properties` |
 | kitty, WezTerm | Partly. Misses values after a space, such as `password: hunter2` |
 | Konsole | Partly, like kitty, and only with Word Mode and its ASCII option turned on in the profile |
 | Zed on Linux | Partly. Misses values after a space, logins in addresses, and keys with hyphens in them |
 | iTerm2, GNOME Terminal, Alacritty, Emacs | Doesn't work |
 | Everything else | Not tested. Check with `fake-keys.txt` |
+
+Other JetBrains editors should behave like IntelliJ.
 
 Tested in December 2026: Windows Terminal 1.25 and VS Code on Windows, Terminal, Ghostty and iTerm2 on a Mac, the rest on Linux. Edge wasn't tested, but runs the same extensions as Chrome.
 
