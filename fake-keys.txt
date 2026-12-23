@@ -1,0 +1,17 @@
+Every value below should be hidden behind bars:
+
+OPENAI_API_KEY=sk-proj-EXAMPLEEXAMPLEEXAMPLE1234
+github: ghp_EXAMPLEEXAMPLEEXAMPLEEXAMPLE1234
+AWS_ACCESS_KEY_ID=AKIAEXAMPLEEXAMPLE12
+DB_PASSWORD=hunter2
+password: hunter2
+const password = "correct horse battery";
+{"token": "abc123"}
+postgres://bob:hunter2@db.example.com/app
+
+Nothing below should be hidden:
+
+const token = getToken();
+if (token == other) return token;
+http://localhost:3000
+make a task-list and a risk-assessment
