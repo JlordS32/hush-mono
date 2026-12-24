@@ -1,8 +1,8 @@
-# Hush Mono
+# Hush Mono: a coding font that hides API keys and passwords
 
-A coding font that hides your API keys and passwords. They show as solid bars on screen, while the file and anything you copy stay the same. Made for streaming, recording and sharing your screen.
+Hush Mono is a free, open source coding font that hides your API keys and passwords on screen. They show as solid bars, while the file and anything you copy stay the same. Made for live streaming, recording and sharing your screen in VS Code, supported terminals and the browser.
 
-![Hush Mono in VS Code](screenshot.png)
+![Hush Mono in VS Code, with API keys and passwords shown as solid bars](screenshot.png)
 
 **It guards against accidents. It is not security.** Anyone with the file still has the key, and a key format the font doesn't know will show. Check your own setup with `fake-keys.txt` before you share your screen.
 
